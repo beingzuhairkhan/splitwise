@@ -208,6 +208,7 @@ export class ReceiptQueueService implements OnModuleInit, OnModuleDestroy {
       if (error.code === 'missing_api_key') return 'Gemini is not configured';
       if (error.code === 401 || error.code === 403) return 'AI provider authentication failed';
       if (error.code === 429) return 'AI provider rate limit reached';
+      if (error.code === 404) return 'Gemini model not found; check GEMINI_MODEL';
     }
     const code = error?.status || error?.code;
     if (code === 401 || code === 403) return 'AI provider authentication failed';

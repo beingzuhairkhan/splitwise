@@ -1,6 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import { AiProviderError } from './provider-error';
+
+const DEFAULT_MODEL = 'gemini-3.8-flash';
 
 export const ReceiptSchema = z.object({
   merchantName: z.string().nullable(),
@@ -24,15 +26,28 @@ export const ReceiptSchema = z.object({
 
 @Injectable()
 export class GeminiReceiptProvider {
+  private readonly logger = new Logger(GeminiReceiptProvider.name);
+
   async extract(buffer: Buffer, mimeType: string) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new AiProviderError('Gemini is not configured', false, 'missing_api_key');
-    const modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    let modelName = process.env.GEMINI_MODEL || DEFAULT_MODEL;
     const prompt = `Extract merchant, each printed line item, quantities and totals, then subtotal, tax, service charge, tip, discount, and final total.`;
-    const first = await this.generate(modelName, apiKey, [
+    const parts = [
       { text: prompt },
       { inline_data: { data: buffer.toString('base64'), mime_type: mimeType } },
-    ]);
+    ];
+    let first: string;
+    try {
+      first = await this.generate(modelName, apiKey, parts);
+    } catch (error) {
+      if (!(error instanceof AiProviderError) || error.code !== 404 || modelName === DEFAULT_MODEL) {
+        throw error;
+      }
+      this.logger.warn(`Gemini model ${modelName} was not found; retrying with ${DEFAULT_MODEL}`);
+      modelName = DEFAULT_MODEL;
+      first = await this.generate(modelName, apiKey, parts);
+    }
     try {
       return this.parse(first);
     } catch {

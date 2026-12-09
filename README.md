@@ -21,7 +21,7 @@ npm run dev:api
 
 Swagger: `http://localhost:3000/docs`
 
-Set the JWT secrets before production. Add `GEMINI_API_KEY` and `GROQ_API_KEY` for receipt extraction and text assignments. `SARVAM_API_KEY` enables voice input. Model names are configurable in `.env`.
+Set the JWT secrets before production. Add `GEMINI_API_KEY` and `GROQ_API_KEY` for receipt extraction and text assignments. `SARVAM_API_KEY` enables voice input. `GEMINI_MODEL` defaults to the stable `gemini-3.8-flash`; model names are configurable in `.env`.
 
 ## Mobile setup
 
