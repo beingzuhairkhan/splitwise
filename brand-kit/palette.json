@@ -1,0 +1,27 @@
+{
+  "name": "Snap & Split",
+  "colors": {
+    "primary": "#0F766E",
+    "primaryDark": "#115E59",
+    "primaryTint": "#E6F4F1",
+    "secondary": "#F59E0B",
+    "secondaryTint": "#FFFBEB",
+    "background": "#F8FAFC",
+    "surface": "#FFFFFF",
+    "text": "#0F172A",
+    "muted": "#64748B",
+    "success": "#16A34A",
+    "error": "#DC2626",
+    "border": "#E2E8F0"
+  },
+  "typography": {
+    "family": "Inter, system-ui, sans-serif",
+    "headingWeight": "700",
+    "bodyWeight": "400"
+  },
+  "radius": {
+    "card": 20,
+    "button": 14,
+    "input": 12
+  }
+}

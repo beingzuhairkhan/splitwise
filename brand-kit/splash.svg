@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="2400" viewBox="0 0 1200 2400">
+  <rect width="1200" height="2400" fill="#0F766E"/>
+  <g transform="translate(200 840) scale(.78)">
+    <path d="M296 210h432v558l-54-32-54 32-54-32-54 32-54-32-54 32-54-32-54 32z" fill="#FFFFFF"/>
+    <path d="M386 336h252M386 422h172M386 508h122" fill="none" stroke="#0F766E" stroke-linecap="round" stroke-width="36"/>
+    <path d="m546 636 56 56 108-122" fill="none" stroke="#F59E0B" stroke-linecap="round" stroke-linejoin="round" stroke-width="48"/>
+  </g>
+  <text x="600" y="1570" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="82" font-weight="700" text-anchor="middle">Snap &amp; Split</text>
+  <text x="600" y="1640" fill="#D1FAE5" font-family="Arial, sans-serif" font-size="34" text-anchor="middle">Every share, made clear.</text>
+</svg>

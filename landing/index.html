@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0F766E">
+    <meta name="description" content="Snap & Split helps groups review receipt items and share a clear, itemized bill.">
+    <title>Snap &amp; Split — Every share, made clear.</title>
+    <link rel="icon" type="image/svg+xml" href="../brand-kit/logo.svg">
+    <style>
+      :root {
+        color-scheme: light;
+        --teal: #0F766E;
+        --teal-dark: #115E59;
+        --amber: #F59E0B;
+        --ink: #0F172A;
+        --muted: #64748B;
+        --paper: #F8FAFC;
+        --line: #E2E8F0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      a { color: inherit; }
+      .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+      header { height: 80px; display: flex; align-items: center; justify-content: space-between; }
+      .brand { display: inline-flex; gap: 12px; align-items: center; text-decoration: none; font-weight: 750; }
+      .brand img { width: 42px; height: 42px; border-radius: 12px; }
+      nav { display: flex; align-items: center; gap: 28px; font-size: 14px; }
+      nav a { text-decoration: none; color: var(--muted); }
+      nav .nav-cta { color: var(--teal); font-weight: 700; }
+      .hero { display: grid; grid-template-columns: 1.08fr .92fr; align-items: center; gap: 60px; padding: 88px 0 96px; }
+      .eyebrow { color: var(--teal); font-size: 13px; font-weight: 750; letter-spacing: .1em; text-transform: uppercase; }
+      h1 { max-width: 650px; margin: 18px 0; font-size: clamp(42px, 6vw, 68px); line-height: 1.04; letter-spacing: -.045em; }
+      h1 span { color: var(--teal); }
+      .lead { max-width: 540px; color: var(--muted); font-size: 18px; line-height: 1.65; }
+      .button { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin-top: 20px; padding: 0 22px; border-radius: 14px; background: var(--teal); color: white; font-weight: 700; text-decoration: none; box-shadow: 0 8px 20px #0f766e24; }
+      .button:hover { background: var(--teal-dark); }
+      .preview { min-height: 330px; padding: 34px; display: grid; place-items: center; border: 1px solid #d5eeea; border-radius: 32px; background: linear-gradient(145deg, #e6f4f1, #fff8e9); text-align: center; }
+      .preview img { width: 86px; height: 86px; border-radius: 24px; box-shadow: 0 10px 24px #0f766e24; }
+      .preview p { max-width: 330px; margin: 18px 0 0; color: var(--muted); line-height: 1.6; }
+      section { padding: 82px 0; }
+      .section-heading { max-width: 650px; margin: 0 auto 36px; text-align: center; }
+      h2 { margin: 0 0 12px; font-size: clamp(30px, 4vw, 42px); letter-spacing: -.035em; }
+      .section-heading p, .feature p { color: var(--muted); line-height: 1.65; }
+      .steps, .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      .card { padding: 26px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+      .number { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: #e6f4f1; color: var(--teal); font-weight: 800; }
+      .card h3 { margin: 20px 0 8px; font-size: 19px; }
+      .card p { margin: 0; color: var(--muted); line-height: 1.6; }
+      .feature { padding: 20px 0; }
+      .feature h3 { margin: 0 0 8px; font-size: 18px; }
+      .feature p { margin: 0; }
+      .honesty { padding: 26px; border: 1px dashed #94a3b8; border-radius: 18px; background: #fff; color: var(--muted); line-height: 1.65; text-align: center; }
+      .cta { padding: 55px 30px; border-radius: 28px; background: var(--teal); color: #fff; text-align: center; }
+      .cta p { max-width: 550px; margin: 12px auto; color: #d7f0eb; line-height: 1.6; }
+      .cta .button { background: var(--amber); color: var(--ink); box-shadow: none; }
+      footer { margin-top: 76px; padding: 28px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+      @media (max-width: 760px) {
+        nav { gap: 14px; }
+        nav a:not(.nav-cta) { display: none; }
+        .hero { grid-template-columns: 1fr; gap: 34px; padding: 60px 0; }
+        .preview { min-height: 250px; }
+        section { padding: 58px 0; }
+        .steps, .features { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="#" aria-label="Snap and Split home">
+        <img src="../brand-kit/logo.svg" alt="">
+        <span>Snap &amp; Split</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a class="nav-cta" href="#updates">Get updates</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="wrap hero">
+        <div>
+          <div class="eyebrow">Group bills, without the guesswork</div>
+          <h1>Every share, <span>made clear.</span></h1>
+          <p class="lead">Review the receipt. Choose who shared what. Get a transparent breakdown your whole group can understand.</p>
+          <a class="button" href="#updates">View launch status</a>
+        </div>
+        <div class="preview" aria-label="App screenshot capture pending">
+          <div>
+            <img src="../brand-kit/logo.svg" alt="Snap and Split receipt-check logo">
+            <p>Real app screenshots will appear here after device capture and end-to-end verification. No simulated product screens are shown.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="wrap">
+        <div class="section-heading">
+          <h2>From receipt to clear shares</h2>
+          <p>Keep people in control at every step. Review the details before anything is finalized.</p>
+        </div>
+        <div class="steps">
+          <article class="card"><span class="number">1</span><h3>Capture and review</h3><p>Add a receipt, check each item and amount, and correct anything that needs attention.</p></article>
+          <article class="card"><span class="number">2</span><h3>Choose who shared</h3><p>Assign items to the right people. Review suggestions and confirm the split yourself.</p></article>
+          <article class="card"><span class="number">3</span><h3>Share the breakdown</h3><p>See each person's itemized amount and send the final summary to your group.</p></article>
+        </div>
+      </section>
+
+      <section id="features" class="wrap">
+        <div class="section-heading">
+          <h2>Built for real-life group plans</h2>
+          <p>Less back-and-forth after dinner, at the grocery store, or on a shared trip.</p>
+        </div>
+        <div class="features">
+          <article class="feature"><h3>Item-level splits</h3><p>Assign shared and individual items to the people who had them.</p></article>
+          <article class="feature"><h3>Reviewable suggestions</h3><p>AI can help interpret instructions, while you stay in charge of the final assignment.</p></article>
+          <article class="feature"><h3>Transparent totals</h3><p>Keep discounts, tax, service charges, and tip visible in the final calculation.</p></article>
+        </div>
+        <div class="honesty">Product status: feature implementation is in progress. This page does not represent a verified store release. Genuine app screenshots and live download links will be added after acceptance testing.</div>
+      </section>
+
+      <section id="updates" class="wrap">
+        <div class="cta">
+          <h2>Keep the math friendly.</h2>
+          <p>Want to follow the launch? Release updates will be posted here when a verified beta is ready.</p>
+          <p>Launch notifications are not enabled yet. This page does not collect or store email addresses.</p>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">Snap &amp; Split · A clearer way to share group bills</footer>
+  </body>
+</html>
