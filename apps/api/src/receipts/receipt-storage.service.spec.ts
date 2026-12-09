@@ -21,7 +21,7 @@ describe('LocalReceiptStorageService', () => {
   });
 
   it('reads and removes receipts from the legacy storage directory', async () => {
-    const key = `${Date.now()}-legacy.jpg`;
+    const key = `${Date.now().toString(16)}-1a.jpg`;
     const contents = Buffer.from('legacy receipt image');
     await mkdir(legacyRoot, { recursive: true });
 
