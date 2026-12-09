@@ -13,6 +13,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
 import * as FileSystem from 'expo-file-system';
 import { Audio } from 'expo-av';
 import { api, upload } from '../../src/api';
@@ -350,21 +351,26 @@ export default function BillScreen() {
     setError('');
     try {
       const uploadKey = makeId();
-      const extension = asset.fileName?.split('.').pop() || 'jpg';
       if (!FileSystem.documentDirectory) throw new Error('App document storage is unavailable');
-      const savedUri = `${FileSystem.documentDirectory}receipt-${uploadKey}.${extension}`;
-      await FileSystem.copyAsync({ from: asset.uri, to: savedUri });
+      const actions = asset.width > 2000 ? [{ resize: { width: 2000 } }] : [];
+      const normalized = await ImageManipulator.manipulateAsync(asset.uri, actions, {
+        compress: 0.82,
+        format: ImageManipulator.SaveFormat.JPEG,
+      });
+      const fileName = `receipt-${uploadKey}.jpg`;
+      const savedUri = `${FileSystem.documentDirectory}${fileName}`;
+      await FileSystem.copyAsync({ from: normalized.uri, to: savedUri });
       await AsyncStorage.setItem(`${draftKey}:upload`, JSON.stringify({
         key: uploadKey,
         uri: savedUri,
-        name: asset.fileName || `receipt.${extension}`,
-        type: asset.mimeType || 'image/jpeg',
+        name: fileName,
+        type: 'image/jpeg',
       }));
       const form = new FormData();
       form.append('receipt', {
         uri: savedUri,
-        name: asset.fileName || `receipt.${extension}`,
-        type: asset.mimeType || 'image/jpeg',
+        name: fileName,
+        type: 'image/jpeg',
       } as any);
       const job = await upload(`/receipts/${id}/upload`, form, uploadKey);
       await AsyncStorage.removeItem(`${draftKey}:upload`);

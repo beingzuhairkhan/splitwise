@@ -2,13 +2,14 @@ import {
   ConflictException,
   Inject,
   Injectable,
+  Logger,
   NotFoundException,
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import sharp from 'sharp';
+import sharp = require('sharp');
 import { z } from 'zod';
 import { BillsService } from '../bills/bills.service';
 import { GroqAssignmentProvider } from '../ai/groq-assignment.provider';
@@ -29,6 +30,7 @@ const ConfirmSchema = z.object({
 
 @Injectable()
 export class ReceiptsService {
+  private readonly logger = new Logger(ReceiptsService.name);
   private readonly imageTypes = ['image/jpeg', 'image/png', 'image/heic'];
   private readonly audioTypes = ['audio/wav', 'audio/x-wav', 'audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/ogg', 'audio/webm'];
 
@@ -71,6 +73,7 @@ export class ReceiptsService {
       normalizedImage = await image.rotate().resize({ width: 2000, withoutEnlargement: true }).jpeg({ quality: 82 }).toBuffer();
     } catch (error) {
       if (error instanceof UnprocessableEntityException) throw error;
+      this.logger.warn(`Receipt image decoding failed: ${error instanceof Error ? error.message : 'unknown decoder error'}`);
       throw new UnprocessableEntityException('Receipt image could not be decoded');
     }
     const receiptKey = await this.storage.save(normalizedImage, 'image/jpeg');
