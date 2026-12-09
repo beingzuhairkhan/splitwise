@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Job, Queue, Worker } from 'bullmq';
 import { Model } from 'mongoose';
@@ -147,9 +147,12 @@ export class ReceiptQueueService implements OnModuleInit, OnModuleDestroy {
     );
     if (!record) return;
 
+    let stage = 'marking bill as processing';
     try {
       await this.bills.setReceiptState(record.ownerId, record.billId, 'PROCESSING');
+      stage = 'reading stored receipt image';
       const image = await this.storage.read(record.receiptKey);
+      stage = 'requesting Gemini extraction';
       const extraction = await this.gemini.extract(image, record.mimeType);
       extraction.items = extraction.items.map((item, index) => ({
         ...item,
@@ -172,13 +175,16 @@ export class ReceiptQueueService implements OnModuleInit, OnModuleDestroy {
           extraction.warnings.push('Subtotal, discount, tax, service charge, and tip do not match the extracted final total.');
         }
       }
+      stage = 'saving extracted receipt';
       await this.bills.setReceipt(record.ownerId, record.billId, record.receiptKey, extraction);
+      stage = 'marking receipt job complete';
       await this.jobs.updateOne({ _id: record._id }, { $set: { state: 'COMPLETED', errorReason: null } });
     } catch (error: any) {
       const exhausted = (error instanceof AiProviderError && !error.retryable) ||
+        error instanceof NotFoundException ||
         queueJob.attemptsMade + 1 >= MAX_ATTEMPTS;
       const errorReason = this.safeErrorReason(error);
-      this.logger.warn(`Receipt extraction failed for job ${record.id}: ${error?.name || 'Error'} (${errorReason})`);
+      this.logger.warn(`Receipt job ${record.id} failed at ${stage}: ${error?.name || 'Error'} (${errorReason})`);
       await this.jobs.updateOne(
         { _id: record._id },
         { $set: { state: exhausted ? 'FAILED' : 'PENDING', errorReason } },
@@ -193,6 +199,11 @@ export class ReceiptQueueService implements OnModuleInit, OnModuleDestroy {
   }
 
   private safeErrorReason(error: any) {
+    if (error instanceof NotFoundException) {
+      return error.message === 'Receipt image not found'
+        ? 'Stored receipt image is missing; upload the receipt again'
+        : 'Bill for receipt job was not found';
+    }
     if (error instanceof AiProviderError) {
       if (error.code === 'missing_api_key') return 'Gemini is not configured';
       if (error.code === 401 || error.code === 403) return 'AI provider authentication failed';
