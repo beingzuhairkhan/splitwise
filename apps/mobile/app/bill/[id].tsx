@@ -186,9 +186,11 @@ export default function BillScreen() {
         const status = await api(`/receipts/jobs/${jobId}`);
         setJobState(status.state);
         if (status.state === 'COMPLETED') {
+          console.info('[receipt-extraction] completed');
           await refreshBill();
           setError('');
         } else if (status.state === 'FAILED') {
+          console.error('[receipt-extraction] failed', { reason: status.errorReason || 'No failure reason returned' });
           setError(status.errorReason || 'Receipt processing failed. Retry or add items manually.');
         }
       } catch (e: any) {
@@ -216,13 +218,16 @@ export default function BillScreen() {
         const pending = JSON.parse(raw);
         const info = await FileSystem.getInfoAsync(pending.uri);
         if (!info.exists) {
+          console.error('[receipt-upload] saved image is missing');
           setError('A saved receipt upload needs attention. Select the receipt image again to retry.');
           return;
         }
         setBusy(true);
+        console.info('[receipt-upload] resuming saved JPEG');
         const form = new FormData();
         form.append('receipt', { uri: pending.uri, name: pending.name, type: pending.type } as any);
         const job = await upload(`/receipts/${id}/upload`, form, pending.key);
+        console.info('[receipt-upload] resumed upload accepted', { state: job.state });
         await AsyncStorage.removeItem(`${draftKey}:upload`);
         await FileSystem.deleteAsync(pending.uri, { idempotent: true });
         setHasPendingUpload(false);
@@ -230,6 +235,7 @@ export default function BillScreen() {
         setJobState(job.state);
         await refreshBill();
       } catch (e: any) {
+        console.error('[receipt-upload] resume failed', { name: e?.name, message: e?.message });
         setError(`Saved receipt upload will retry when you reconnect: ${e.message}`);
       } finally {
         setBusy(false);
@@ -349,16 +355,23 @@ export default function BillScreen() {
     const asset = result.assets[0];
     setBusy(true);
     setError('');
+    let stage = 'normalize';
     try {
       const uploadKey = makeId();
       if (!FileSystem.documentDirectory) throw new Error('App document storage is unavailable');
       const actions = asset.width > 2000 ? [{ resize: { width: 2000 } }] : [];
+      console.info('[receipt-upload] normalizing selected image', {
+        mimeType: asset.mimeType || 'unknown',
+        width: asset.width,
+        height: asset.height,
+      });
       const normalized = await ImageManipulator.manipulateAsync(asset.uri, actions, {
         compress: 0.82,
         format: ImageManipulator.SaveFormat.JPEG,
       });
       const fileName = `receipt-${uploadKey}.jpg`;
       const savedUri = `${FileSystem.documentDirectory}${fileName}`;
+      stage = 'persist';
       await FileSystem.copyAsync({ from: normalized.uri, to: savedUri });
       await AsyncStorage.setItem(`${draftKey}:upload`, JSON.stringify({
         key: uploadKey,
@@ -366,6 +379,8 @@ export default function BillScreen() {
         name: fileName,
         type: 'image/jpeg',
       }));
+      stage = 'upload';
+      console.info('[receipt-upload] sending normalized JPEG');
       const form = new FormData();
       form.append('receipt', {
         uri: savedUri,
@@ -373,13 +388,16 @@ export default function BillScreen() {
         type: 'image/jpeg',
       } as any);
       const job = await upload(`/receipts/${id}/upload`, form, uploadKey);
+      console.info('[receipt-upload] upload accepted', { state: job.state });
       await AsyncStorage.removeItem(`${draftKey}:upload`);
       await FileSystem.deleteAsync(savedUri, { idempotent: true });
       setHasPendingUpload(false);
       setJobId(job.id);
       setJobState(job.state);
+      stage = 'refresh';
       await refreshBill();
     } catch (e: any) {
+      console.error('[receipt-upload] failed', { stage, name: e?.name, message: e?.message });
       setError(`Upload failed; retry is safe: ${e.message}`);
     } finally {
       setBusy(false);

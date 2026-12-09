@@ -178,6 +178,7 @@ export class ReceiptQueueService implements OnModuleInit, OnModuleDestroy {
       const exhausted = (error instanceof AiProviderError && !error.retryable) ||
         queueJob.attemptsMade + 1 >= MAX_ATTEMPTS;
       const errorReason = this.safeErrorReason(error);
+      this.logger.warn(`Receipt extraction failed for job ${record.id}: ${error?.name || 'Error'} (${errorReason})`);
       await this.jobs.updateOne(
         { _id: record._id },
         { $set: { state: exhausted ? 'FAILED' : 'PENDING', errorReason } },
