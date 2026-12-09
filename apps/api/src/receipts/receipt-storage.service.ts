@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { mkdir, readFile, unlink, writeFile } from 'fs/promises';
-import { basename, extname, join, resolve } from 'path';
+import { basename, extname, join, resolve, sep } from 'path';
 
 export interface ReceiptStorage {
   save(buffer: Buffer, mimeType: string): Promise<string>;
@@ -14,7 +14,12 @@ export const RECEIPT_STORAGE = Symbol('RECEIPT_STORAGE');
 
 @Injectable()
 export class LocalReceiptStorageService implements ReceiptStorage {
-  private readonly root = resolve(process.env.RECEIPT_STORAGE_DIR || join(process.cwd(), 'storage', 'receipts'));
+  private readonly root = resolve(join(__dirname, '..', '..', 'uploads', 'receipts'));
+  private readonly legacyRoots = [...new Set([
+    process.env.RECEIPT_STORAGE_DIR ? resolve(process.env.RECEIPT_STORAGE_DIR) : '',
+    resolve(join(__dirname, '..', '..', 'storage', 'receipts')),
+    resolve(process.cwd(), 'storage', 'receipts'),
+  ].filter((path) => path && path !== this.root))];
   private readonly extensionByMime: Record<string, string> = {
     'image/jpeg': '.jpg',
     'image/png': '.png',
@@ -26,24 +31,28 @@ export class LocalReceiptStorageService implements ReceiptStorage {
     if (!extension) throw new Error('Unsupported receipt MIME type');
     await mkdir(this.root, { recursive: true, mode: 0o700 });
     const key = `${randomUUID()}${extension}`;
-    await writeFile(this.pathFor(key), buffer, { flag: 'wx', mode: 0o600 });
+    await writeFile(this.pathsFor(key)[0], buffer, { flag: 'wx', mode: 0o600 });
     return key;
   }
 
   async read(key: string): Promise<Buffer> {
-    try {
-      return await readFile(this.pathFor(key));
-    } catch (error: any) {
-      if (error?.code === 'ENOENT') throw new NotFoundException('Receipt image not found');
-      throw error;
+    for (const path of this.pathsFor(key)) {
+      try {
+        return await readFile(path);
+      } catch (error: any) {
+        if (error?.code !== 'ENOENT') throw error;
+      }
     }
+    throw new NotFoundException('Receipt image not found');
   }
 
   async remove(key: string) {
-    try {
-      await unlink(this.pathFor(key));
-    } catch (error: any) {
-      if (error?.code !== 'ENOENT') throw error;
+    for (const path of this.pathsFor(key)) {
+      try {
+        await unlink(path);
+      } catch (error: any) {
+        if (error?.code !== 'ENOENT') throw error;
+      }
     }
   }
 
@@ -53,15 +62,15 @@ export class LocalReceiptStorageService implements ReceiptStorage {
       || 'application/octet-stream';
   }
 
-  private pathFor(key: string) {
+  private pathsFor(key: string) {
     const safeKey = basename(key);
     if (safeKey !== key || !/^[0-9a-f-]+\.(jpg|png|heic)$/i.test(safeKey)) {
       throw new NotFoundException('Receipt image not found');
     }
-    const path = resolve(this.root, safeKey);
-    if (!path.startsWith(`${this.root}\\`) && !path.startsWith(`${this.root}/`)) {
-      throw new NotFoundException('Receipt image not found');
-    }
-    return path;
+    return [this.root, ...this.legacyRoots].map((root) => {
+      const path = resolve(root, safeKey);
+      if (!path.startsWith(`${root}${sep}`)) throw new NotFoundException('Receipt image not found');
+      return path;
+    });
   }
 }
