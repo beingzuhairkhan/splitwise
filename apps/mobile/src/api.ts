@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000/api/v1';
-const TOKENS_KEY = 'snap-and-split:tokens';
+const TOKENS_KEY = 'snap-and-split.tokens';
 
 type AuthTokens = { accessToken: string; refreshToken: string };
 

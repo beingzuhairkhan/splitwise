@@ -13,7 +13,7 @@ import {
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
-import * as FileSystem from 'expo-file-system/legacy';
+import * as FileSystem from 'expo-file-system';
 import { Audio } from 'expo-av';
 import { api, upload } from '../../src/api';
 import { useSounds } from '../../src/useSounds';
@@ -793,6 +793,7 @@ const styles = StyleSheet.create({
   share: { backgroundColor: colors.success },
   white: { color: colors.surface, fontWeight: '800' },
   primary: { color: colors.primary, fontWeight: '700' },
+  selectedText: { color: colors.success, fontWeight: '700' },
   link: { color: colors.primary, fontWeight: '700', paddingLeft: 8 },
   linkButton: { alignSelf: 'flex-start', paddingTop: 8 },
   remove: { color: colors.error, fontWeight: '700', paddingTop: 8 },
