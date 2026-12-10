@@ -22,6 +22,7 @@ export class AssignmentPreview extends Document {
   @Prop({ required: true }) billVersion!: number;
   @Prop({ type: [PreviewAssignment], default: [] }) assignments!: PreviewAssignment[];
   @Prop({ type: [PreviewAmbiguity], default: [] }) ambiguous!: PreviewAmbiguity[];
+  @Prop({ type: String, default: null }) clarificationQuestion!: string | null;
   @Prop({ required: true }) expiresAt!: Date;
   @Prop({ type: Date, default: null }) usedAt!: Date | null;
 }

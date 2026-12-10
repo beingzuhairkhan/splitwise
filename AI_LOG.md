@@ -102,3 +102,28 @@
 - No build or Expo export has been run; tests did not pass.
 - The new sound playback, settlement API, landing-page rendering, store-copy character constraints, and generated assets still require validation in the testing phase.
 - The mobile bill flow remains in a 772-line screen file and still needs the required component/hook decomposition. NativeWind, Zustand, and React Hook Form are also not integrated; these need a dependency/setup decision before the architecture requirement can be closed.
+
+## 2026-12-10 - Text split assistant clarification
+
+### Task
+- Tightened the plain-language assignment flow so an instruction the AI cannot map to any item/person gets a direct clarification question, not an empty preview that appears successful.
+
+### Tool
+- Copilot SDK coding assistant; repository source and focused existing tests were inspected directly.
+- Chose the existing Groq assignment preview/confirm flow to keep bill writes behind explicit user confirmation.
+
+### Prompt summary
+- Make the AI split assistant understand typed natural-language instructions and ask rather than guess when they are unclear.
+
+### AI output/issues
+- Existing flow already accepted typed instructions and provided structured ambiguity selection, but an instruction producing no assignments and no ambiguity could still be confirmed as an empty successful update.
+
+### Manual changes
+- Added a strict clarification-question field to the model response and persisted preview.
+- Added a deterministic fallback question for empty/no-match instructions and rejected clarification-needed or empty previews at confirmation.
+- Updated the mobile assistant label/reply and added a focused regression test.
+
+### Verification
+- `apps/api`: targeted `receipts.service.spec.ts` passed (3 tests); production TypeScript entry-point check passed.
+- `apps/mobile`: `npx tsc --noEmit` passed.
+- Full API `npm run build` remains blocked by a pre-existing compile error in `receipt-queue.service.spec.ts`: its service constructor call omits the required storage argument. This is unrelated to the split-assistant change and was left untouched.

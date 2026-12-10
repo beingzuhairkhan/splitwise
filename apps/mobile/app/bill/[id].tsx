@@ -38,6 +38,7 @@ type AssignmentPreview = {
   version: number;
   assignments: Array<{ itemId: string; participantIds: string[]; excludedParticipantIds: string[] }>;
   ambiguous: Array<{ itemName: string; reason: string; candidateItemIds: string[] }>;
+  clarificationQuestion: string | null;
   participants: Array<{ id: string; name: string }>;
   itemChoices: Array<{ itemName: string; items: Array<{ id: string; name: string }> }>;
 };
@@ -430,7 +431,8 @@ export default function BillScreen() {
       setClarified({});
       setSelectedAmbiguousItems({});
       setClarificationsApplied(false);
-      if (result.ambiguous.length) setError('Clarify each ambiguous item before confirming.');
+      if (result.clarificationQuestion) setError('');
+      else if (result.ambiguous.length) setError('Clarify each ambiguous item before confirming.');
     } catch (e: any) { setError(e.message); } finally { setBusy(false); }
   }
 
@@ -460,7 +462,8 @@ export default function BillScreen() {
   }
 
   async function confirmAssignments() {
-    if (!preview || (preview.ambiguous.length && !clarificationsApplied)) return;
+    if (!preview || preview.clarificationQuestion ||
+      (preview.ambiguous.length && !clarificationsApplied)) return;
     void playTap();
     setBusy(true);
     setError('');
@@ -688,6 +691,7 @@ export default function BillScreen() {
       )}
 
       <Text style={styles.section}>Assign items</Text>
+      <Text style={styles.muted}>Tell the AI who shared which items. It will ask when it is unsure.</Text>
       <TextInput style={[styles.input, styles.multiline]} value={instruction} onChangeText={setInstruction} placeholder="e.g. Priya and I shared the pizza" multiline editable={canEdit} />
       {canEditReceipt ? <>
         <View style={styles.inline}>
@@ -699,13 +703,16 @@ export default function BillScreen() {
           </Pressable>
         </View>
         <Pressable disabled={busy} style={styles.buttonFull} onPress={() => previewAssignments()}>
-          {busy ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.white}>Preview assignments</Text>}
+          {busy ? <ActivityIndicator color={colors.surface} /> : <Text style={styles.white}>Ask AI to split</Text>}
         </Pressable>
       </> : null}
 
       {preview ? (
         <View style={styles.preview}>
-          <Text style={styles.itemName}>Assignment preview</Text>
+          <Text style={styles.itemName}>{preview.clarificationQuestion ? 'AI needs more detail' : 'Assignment preview'}</Text>
+          {preview.clarificationQuestion
+            ? <Text style={styles.warning}>{preview.clarificationQuestion}</Text>
+            : null}
           {preview.assignments.map((assignment) => {
             const item = items.find((entry) => entry.id === assignment.itemId);
             const names = assignment.participantIds
@@ -747,7 +754,7 @@ export default function BillScreen() {
           })}
           {preview.ambiguous.length && !clarificationsApplied ? <Pressable style={styles.outlineButton} onPress={applyClarifications}><Text style={styles.primary}>Apply manual clarifications</Text></Pressable> : null}
           {preview.ambiguous.length && clarificationsApplied ? <Text style={styles.selectedText}>Clarifications ready to confirm</Text> : null}
-          {(!preview.ambiguous.length || clarificationsApplied) ? (
+          {(!preview.clarificationQuestion && (!preview.ambiguous.length || clarificationsApplied)) ? (
             <Pressable disabled={busy} style={[styles.buttonFull, styles.dark]} onPress={confirmAssignments}>
               <Text style={styles.white}>Confirm assignments</Text>
             </Pressable>

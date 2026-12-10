@@ -232,12 +232,17 @@ export class ReceiptsService {
       reason,
       candidateItemIds,
     }));
+    const clarificationQuestion = result.clarificationQuestion ||
+      (assignments.length === 0 && ambiguous.length === 0
+        ? "I couldn't match that instruction to a receipt item and person. Which item should be split, and among whom?"
+        : null);
     const preview = await this.previews.create({
       ownerId,
       billId,
       billVersion: bill.version,
       assignments,
       ambiguous,
+      clarificationQuestion,
       expiresAt: new Date(Date.now() + 10 * 60_000),
     });
     return {
@@ -245,6 +250,7 @@ export class ReceiptsService {
       version: bill.version,
       assignments,
       ambiguous,
+      clarificationQuestion,
       participants,
       itemChoices: ambiguous.map((entry) => ({
         itemName: entry.itemName,
@@ -267,6 +273,11 @@ export class ReceiptsService {
     }).lean();
     if (!preview || bill.version !== parsed.version) {
       throw new ConflictException('Assignment preview expired or bill changed; preview again');
+    }
+    if (preview.clarificationQuestion || (!preview.assignments.length && !preview.ambiguous.length)) {
+      throw new UnprocessableEntityException(
+        preview.clarificationQuestion || 'There are no assignments to confirm; clarify the instruction first',
+      );
     }
     if (parsed.clarifications.length !== preview.ambiguous.length) {
       throw new UnprocessableEntityException('Clarify every ambiguous assignment before confirming');

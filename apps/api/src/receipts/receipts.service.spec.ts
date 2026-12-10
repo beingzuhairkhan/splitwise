@@ -18,6 +18,7 @@ describe('ReceiptsService assignment preview', () => {
       parse: jest.fn().mockResolvedValue({
         assignments: [{ itemId: 'pizza-margherita', participantIds: ['person-one'], excludedParticipantIds: [] }],
         ambiguous: [],
+        clarificationQuestion: null,
       }),
     };
     const previews = { create: jest.fn().mockResolvedValue({ id: 'preview-one' }) };
@@ -38,6 +39,72 @@ describe('ReceiptsService assignment preview', () => {
     ]);
     expect(result.assignments).toEqual([]);
     expect(previews.create).toHaveBeenCalledWith(expect.objectContaining({ ownerId: 'owner-one', billId: 'bill-one' }));
+  });
+
+  it('asks for clarification instead of returning an empty confirmable preview', async () => {
+    const bill = {
+      _id: 'bill-one',
+      version: 3,
+      status: 'DRAFT',
+      items: [{ id: 'item-one', name: 'Pasta' }],
+      participants: [{ id: 'person-one', name: 'Asha' }],
+    };
+    const bills = { get: jest.fn().mockResolvedValue(bill) };
+    const groq = {
+      parse: jest.fn().mockResolvedValue({
+        assignments: [],
+        ambiguous: [],
+        clarificationQuestion: null,
+      }),
+    };
+    const previews = { create: jest.fn().mockResolvedValue({ id: 'preview-one' }) };
+    const service = new ReceiptsService(
+      {} as any,
+      previews as any,
+      groq as any,
+      {} as any,
+      bills as any,
+      {} as any,
+      {} as any,
+    );
+
+    const result = await service.previewAssignment('owner-one', 'bill-one', 'Sounds good');
+
+    expect(result.clarificationQuestion).toMatch(/Which item should be split/);
+    expect(previews.create).toHaveBeenCalledWith(expect.objectContaining({
+      assignments: [],
+      clarificationQuestion: result.clarificationQuestion,
+    }));
+  });
+
+  it('rejects confirmation while the preview still has a clarification question', async () => {
+    const bills = {
+      get: jest.fn().mockResolvedValue({ version: 3, status: 'DRAFT' }),
+    };
+    const previews = {
+      findOne: jest.fn().mockReturnValue({
+        lean: jest.fn().mockResolvedValue({
+          assignments: [],
+          ambiguous: [],
+          clarificationQuestion: 'Which item should be split?',
+        }),
+      }),
+    };
+    const service = new ReceiptsService(
+      {} as any,
+      previews as any,
+      {} as any,
+      {} as any,
+      bills as any,
+      {} as any,
+      {} as any,
+    );
+
+    await expect(service.confirmAssignment('owner-one', 'bill-one', {
+      version: 3,
+      previewId: 'preview-one',
+      clarifications: [],
+    })).rejects.toThrow('Which item should be split?');
   });
 });
 
